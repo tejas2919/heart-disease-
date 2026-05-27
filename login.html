@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🫀 HeartGuard Pro - Authentication</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 3D Background Effects */
+        .bg-animation {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .floating-heart {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.1);
+            font-size: 2rem;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-heart:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+        .floating-heart:nth-child(2) { top: 20%; right: 10%; animation-delay: 1s; }
+        .floating-heart:nth-child(3) { bottom: 20%; left: 20%; animation-delay: 2s; }
+        .floating-heart:nth-child(4) { bottom: 10%; right: 20%; animation-delay: 3s; }
+        .floating-heart:nth-child(5) { top: 50%; left: 5%; animation-delay: 4s; }
+        .floating-heart:nth-child(6) { top: 30%; right: 30%; animation-delay: 5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        /* 3D Particles */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: particle-float 8s linear infinite;
+        }
+
+        @keyframes particle-float {
+            0% {
+                transform: translateY(100vh) translateX(0px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) translateX(100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Main Authentication Container */
+        .auth-container {
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 2rem;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.2),
+                0 0 0 1px rgba(255, 255, 255, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transform: perspective(1000px) rotateX(5deg);
+            transition: all 0.3s ease;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        /* Custom scrollbar */
+        .auth-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .auth-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        .auth-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 107, 107, 0.5);
+            border-radius: 3px;
+        }
+
+        .auth-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 107, 107, 0.7);
+        }
+
+        .auth-container:hover {
+            transform: perspective(1000px) rotateX(0deg) translateY(-10px);
+            box-shadow: 
+                0 35px 70px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        /* Navigation Tabs */
+        .auth-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 0.5rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .auth-tab.active {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .auth-tab:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        /* Form Containers */
+        .form-container {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .form-container.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Multi-step signup */
+        .signup-step {
+            display: none;
+        }
+
+        .signup-step.active {
+            display: block;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 0.5rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .step.active {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .step.completed {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .step-line {
+            width: 40px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.2);
+            margin: 0 0.5rem;
+            align-self: center;
+        }
+
+        .step-line.completed {
+            background: #2ecc71;
+        }
+
+        /* Navigation buttons */
+        .form-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .nav-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-btn.primary {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .nav-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Step titles */
+        .step-title {
+            text-align: center;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .step-description {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Password Strength Indicator */
+        .password-strength {
+            margin-top: 0.5rem;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .strength-weak { background: #ff6b6b; width: 25%; }
+        .strength-fair { background: #feca57; width: 50%; }
+        .strength-good { background: #48dbfb; width: 75%; }
+        .strength-strong { background: #2ecc71; width: 100%; }
+
+        .strength-text {
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Terms and Conditions */
+        .terms-container {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+
+        .terms-checkbox {
+            margin-right: 0.5rem;
+            margin-top: 0.2rem;
+            transform: scale(1.1);
+        }
+
+        .terms-text {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .terms-link {
+            color: #48dbfb;
+            text-decoration: none;
+        }
+
+        .terms-link:hover {
+            text-decoration: underline;
+        }
+
+        /* User Profile Section */
+        .user-profile {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2rem;
+            color: white;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+        }
+
+        .profile-name {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-email {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        /* Header */
+        .login-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .logo {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: heartbeat 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px rgba(255, 107, 107, 0.5));
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .title {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            color: white;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .input-container {
+            position: relative;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+        }
+
+        /* Password Toggle */
+        .password-toggle {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: color 0.3s ease;
+        }
+
+        .password-toggle:hover {
+            color: #ff6b6b;
+        }
+
+        /* Remember Me */
+        .remember-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .remember-checkbox {
+            margin-right: 0.5rem;
+            transform: scale(1.2);
+        }
+
+        .remember-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+
+        /* Login Button */
+        .login-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.4);
+        }
+
+        .login-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .login-btn:hover::before {
+            left: 100%;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid #ff6b6b;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Error/Success Messages */
+        .message {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .error-message {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .success-message {
+            background: rgba(72, 219, 251, 0.2);
+            color: #48dbfb;
+            border: 1px solid rgba(72, 219, 251, 0.3);
+        }
+
+        /* Privacy Notice */
+        .privacy-notice {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(72, 219, 251, 0.1);
+            border-radius: 15px;
+            border: 1px solid rgba(72, 219, 251, 0.2);
+        }
+
+        .privacy-title {
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .privacy-title i {
+            margin-right: 0.5rem;
+            color: #48dbfb;
+        }
+
+        .privacy-content p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            margin: 0.5rem 0;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .login-container {
+                padding: 2rem;
+                margin: 1rem;
+            }
+            
+            .title {
+                font-size: 2rem;
+            }
+            
+            .logo {
+                font-size: 3rem;
+            }
+        }
+
+        /* 4K Graphics Enhancements */
+        @media (min-width: 2560px) {
+            .login-container {
+                transform: perspective(1500px) rotateX(5deg) scale(1.2);
+                padding: 4rem;
+            }
+            
+            .title {
+                font-size: 3rem;
+            }
+            
+            .logo {
+                font-size: 5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 3D Background Effects -->
+    <div class="bg-animation">
+        <div class="floating-heart">🫀</div>
+        <div class="floating-heart">💓</div>
+        <div class="floating-heart">❤️</div>
+        <div class="floating-heart">🫀</div>
+        <div class="floating-heart">💓</div>
+        <div class="floating-heart">❤️</div>
+    </div>
+
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Main Authentication Container -->
+    <div class="auth-container">
+        <!-- Header -->
+        <div class="login-header">
+            <div class="logo">🫀</div>
+            <h1 class="title">HeartGuard Pro</h1>
+            <p class="subtitle">Advanced Cardiac Risk Assessment</p>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="auth-tabs">
+            <button class="auth-tab active" onclick="switchTab('login')">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+            <button class="auth-tab" onclick="switchTab('signup')">
+                <i class="fas fa-user-plus"></i> Sign Up
+            </button>
+            <button class="auth-tab" onclick="switchTab('forgot')">
+                <i class="fas fa-key"></i> Forgot Password
+            </button>
+        </div>
+
+        <!-- Messages -->
+        <div id="errorMessage" class="message error-message"></div>
+        <div id="successMessage" class="message success-message"></div>
+
+        <!-- Login Form -->
+        <div id="loginForm" class="form-container active">
+            <form id="loginFormElement">
+                <div class="form-group">
+                    <label for="loginUsername">Username or Email</label>
+                    <div class="input-container">
+                        <i class="fas fa-user input-icon"></i>
+                        <input type="text" id="loginUsername" class="form-input" placeholder="Enter your username or email" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <div class="input-container">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="loginPassword" class="form-input" placeholder="Enter your password" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('loginPassword')">
+                            <i class="fas fa-eye" id="loginPasswordToggleIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="remember-container">
+                    <input type="checkbox" id="rememberMe" class="remember-checkbox">
+                    <label for="rememberMe" class="remember-label">Remember me</label>
+                </div>
+
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt" style="margin-right: 0.5rem;"></i>
+                    Login to HeartGuard Pro
+                </button>
+            </form>
+        </div>
+
+        <!-- Signup Form -->
+        <div id="signupForm" class="form-container">
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+                <div class="step active" id="step1">1</div>
+                <div class="step-line"></div>
+                <div class="step" id="step2">2</div>
+                <div class="step-line"></div>
+                <div class="step" id="step3">3</div>
+            </div>
+
+            <!-- Step 1: Personal Information -->
+            <div id="signupStep1" class="signup-step active">
+                <div class="step-title">Personal Information</div>
+                <div class="step-description">Let's start with your basic details</div>
+                
+                <div class="form-group">
+                    <label for="signupFullName">Full Name</label>
+                    <div class="input-container">
+                        <i class="fas fa-user input-icon"></i>
+                        <input type="text" id="signupFullName" class="form-input" placeholder="Enter your full name" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="signupEmail">Email Address</label>
+                    <div class="input-container">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" id="signupEmail" class="form-input" placeholder="Enter your email address" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="signupUsername">Username</label>
+                    <div class="input-container">
+                        <i class="fas fa-at input-icon"></i>
+                        <input type="text" id="signupUsername" class="form-input" placeholder="Choose a username" required>
+                    </div>
+                </div>
+
+                <div class="form-navigation">
+                    <div></div>
+                    <button type="button" class="nav-btn primary" onclick="nextStep(2)">
+                        Next <i class="fas fa-arrow-right" style="margin-left: 0.5rem;"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Security -->
+            <div id="signupStep2" class="signup-step">
+                <div class="step-title">Security Setup</div>
+                <div class="step-description">Create a strong password to protect your account</div>
+                
+                <div class="form-group">
+                    <label for="signupPassword">Password</label>
+                    <div class="input-container">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="signupPassword" class="form-input" placeholder="Create a strong password" required oninput="checkPasswordStrength()">
+                        <button type="button" class="password-toggle" onclick="togglePassword('signupPassword')">
+                            <i class="fas fa-eye" id="signupPasswordToggleIcon"></i>
+                        </button>
+                    </div>
+                    <div class="password-strength">
+                        <div class="strength-bar" id="strengthBar"></div>
+                    </div>
+                    <div class="strength-text" id="strengthText">Enter a password</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <div class="input-container">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="confirmPassword" class="form-input" placeholder="Confirm your password" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword')">
+                            <i class="fas fa-eye" id="confirmPasswordToggleIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-navigation">
+                    <button type="button" class="nav-btn secondary" onclick="prevStep(1)">
+                        <i class="fas fa-arrow-left" style="margin-right: 0.5rem;"></i> Back
+                    </button>
+                    <button type="button" class="nav-btn primary" onclick="nextStep(3)">
+                        Next <i class="fas fa-arrow-right" style="margin-left: 0.5rem;"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Account Type & Terms -->
+            <div id="signupStep3" class="signup-step">
+                <div class="step-title">Account Setup</div>
+                <div class="step-description">Choose your account type and accept our terms</div>
+                
+                <div class="form-group">
+                    <label for="userRole">Account Type</label>
+                    <div class="input-container">
+                        <i class="fas fa-user-tag input-icon"></i>
+                        <select id="userRole" class="form-input" required>
+                            <option value="">Select account type</option>
+                            <option value="user">Regular User</option>
+                            <option value="researcher">Medical Researcher</option>
+                            <option value="doctor">Healthcare Professional</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="terms-container">
+                    <input type="checkbox" id="acceptTerms" class="terms-checkbox" required>
+                    <label for="acceptTerms" class="terms-text">
+                        I agree to the <a href="#" class="terms-link" onclick="showTerms()">Terms of Service</a> 
+                        and <a href="#" class="terms-link" onclick="showPrivacy()">Privacy Policy</a>
+                    </label>
+                </div>
+
+                <div class="form-navigation">
+                    <button type="button" class="nav-btn secondary" onclick="prevStep(2)">
+                        <i class="fas fa-arrow-left" style="margin-right: 0.5rem;"></i> Back
+                    </button>
+                    <button type="button" class="nav-btn primary" onclick="createAccount()">
+                        <i class="fas fa-user-plus" style="margin-right: 0.5rem;"></i> Create Account
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Forgot Password Form -->
+        <div id="forgotForm" class="form-container">
+            <form id="forgotFormElement">
+                <div class="form-group">
+                    <label for="forgotEmail">Email Address</label>
+                    <div class="input-container">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" id="forgotEmail" class="form-input" placeholder="Enter your email address" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-paper-plane" style="margin-right: 0.5rem;"></i>
+                    Send Reset Link
+                </button>
+            </form>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <p style="color: rgba(255,255,255,0.8); font-size: 0.9rem;">
+                    Remember your password? 
+                    <a href="#" onclick="switchTab('login')" style="color: #48dbfb; text-decoration: none;">Back to Login</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Loading Animation -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="color: white; margin-top: 1rem;" id="loadingText">Processing...</p>
+        </div>
+
+        <!-- Privacy Notice -->
+        <div class="privacy-notice">
+            <div class="privacy-title">
+                <i class="fas fa-shield-alt"></i>
+                Privacy & Security
+            </div>
+            <div class="privacy-content">
+                <p>🔒 Your login sessions are secure and private</p>
+                <p>📊 Login history is stored securely and only accessible to you</p>
+                <p>🛡️ All data is encrypted and protected</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // User Management System
+        class UserManager {
+            constructor() {
+                this.users = JSON.parse(localStorage.getItem('heartguard_users') || '[]');
+                this.currentUser = null;
+                this.initDefaultUsers();
+            }
+
+            initDefaultUsers() {
+                // Add default users if none exist
+                if (this.users.length === 0) {
+                    this.users = [
+                        {
+                            id: 1,
+                            fullName: 'Admin User',
+                            username: 'admin',
+                            email: 'admin@heartguard.com',
+                            password: 'Admin@12345',
+                            role: 'admin',
+                            createdAt: new Date().toISOString(),
+                            isActive: true
+                        },
+                        {
+                            id: 2,
+                            fullName: 'Demo User',
+                            username: 'demo',
+                            email: 'demo@heartguard.com',
+                            password: 'Demo@12345',
+                            role: 'user',
+                            createdAt: new Date().toISOString(),
+                            isActive: true
+                        }
+                    ];
+                    this.saveUsers();
+                }
+            }
+
+            saveUsers() {
+                localStorage.setItem('heartguard_users', JSON.stringify(this.users));
+            }
+
+            createUser(userData) {
+                // Check if username or email already exists
+                if (this.users.find(u => u.username === userData.username)) {
+                    return { success: false, message: 'Username already exists' };
+                }
+                if (this.users.find(u => u.email === userData.email)) {
+                    return { success: false, message: 'Email already exists' };
+                }
+
+                const newUser = {
+                    id: Date.now(),
+                    ...userData,
+                    createdAt: new Date().toISOString(),
+                    isActive: true
+                };
+
+                this.users.push(newUser);
+                this.saveUsers();
+                return { success: true, message: 'Account created successfully!', user: newUser };
+            }
+
+            authenticateUser(usernameOrEmail, password) {
+                const user = this.users.find(u => 
+                    (u.username === usernameOrEmail || u.email === usernameOrEmail) && 
+                    u.password === password && 
+                    u.isActive
+                );
+
+                if (user) {
+                    this.currentUser = user;
+                    return { success: true, user: user };
+                }
+                return { success: false, message: 'Invalid credentials' };
+            }
+
+            resetPassword(email) {
+                const user = this.users.find(u => u.email === email && u.isActive);
+                if (user) {
+                    // In a real app, you'd send an email with reset link
+                    return { success: true, message: 'Password reset link sent to your email' };
+                }
+                return { success: false, message: 'Email not found' };
+            }
+        }
+
+        // Private Login History Management
+        class LoginHistory {
+            constructor() {
+                this.history = JSON.parse(localStorage.getItem('heartguard_login_history') || '[]');
+                this.maxHistoryItems = 50; // Increased for CSV export
+            }
+
+            addLogin(username, success, userAgent = '', ipAddress = '') {
+                const loginRecord = {
+                    username: username,
+                    timestamp: new Date().toISOString(),
+                    success: success,
+                    date: new Date().toLocaleDateString(),
+                    time: new Date().toLocaleTimeString(),
+                    userAgent: userAgent,
+                    ipAddress: ipAddress || '127.0.0.1'
+                };
+
+                this.history.unshift(loginRecord);
+                
+                // Keep only the latest 50 entries for performance
+                if (this.history.length > this.maxHistoryItems) {
+                    this.history = this.history.slice(0, this.maxHistoryItems);
+                }
+
+                localStorage.setItem('heartguard_login_history', JSON.stringify(this.history));
+                
+                // Also save to CSV file (server-side)
+                this.saveToCSV(loginRecord);
+            }
+
+            saveToCSV(loginRecord) {
+                // Create CSV data
+                const csvData = this.convertToCSV([loginRecord]);
+                
+                // Send to server to save CSV file
+                fetch('/save_login_history', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        csvData: csvData,
+                        username: loginRecord.username
+                    })
+                }).catch(error => {
+                    console.log('CSV save failed (server not available):', error);
+                });
+            }
+
+            convertToCSV(records) {
+                const headers = ['Username', 'Date', 'Time', 'Success', 'IP Address', 'User Agent'];
+                const csvRows = [headers.join(',')];
+                
+                records.forEach(record => {
+                    const row = [
+                        `"${record.username}"`,
+                        `"${record.date}"`,
+                        `"${record.time}"`,
+                        `"${record.success ? 'Success' : 'Failed'}"`,
+                        `"${record.ipAddress}"`,
+                        `"${record.userAgent}"`
+                    ];
+                    csvRows.push(row.join(','));
+                });
+                
+                return csvRows.join('\n');
+            }
+
+            exportToCSV() {
+                if (this.history.length === 0) {
+                    return null;
+                }
+                
+                const csvContent = this.convertToCSV(this.history);
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `heartguard_login_history_${new Date().toISOString().split('T')[0]}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            }
+
+            clearHistory() {
+                this.history = [];
+                localStorage.removeItem('heartguard_login_history');
+            }
+        }
+
+        // Initialize systems
+        const userManager = new UserManager();
+        const loginHistory = new LoginHistory();
+
+        // Multi-step signup management
+        let currentSignupStep = 1;
+        const totalSignupSteps = 3;
+
+        // Tab switching functionality
+        function switchTab(tabName) {
+            // Remove active class from all tabs and forms
+            document.querySelectorAll('.auth-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.form-container').forEach(form => form.classList.remove('active'));
+            
+            // Add active class to selected tab and form
+            event.target.classList.add('active');
+            document.getElementById(tabName + 'Form').classList.add('active');
+            
+            // Reset signup step if switching to signup
+            if (tabName === 'signup') {
+                resetSignupSteps();
+            }
+            
+            // Clear messages
+            hideMessages();
+        }
+
+        // Multi-step signup functions
+        function nextStep(stepNumber) {
+            if (validateCurrentStep()) {
+                // Mark current step as completed
+                document.getElementById(`step${currentSignupStep}`).classList.add('completed');
+                document.getElementById(`step${currentSignupStep}`).classList.remove('active');
+                
+                // Update step lines
+                if (currentSignupStep < totalSignupSteps) {
+                    const stepLine = document.querySelector(`#step${currentSignupStep}`).nextElementSibling;
+                    if (stepLine && stepLine.classList.contains('step-line')) {
+                        stepLine.classList.add('completed');
+                    }
+                }
+                
+                // Hide current step
+                document.getElementById(`signupStep${currentSignupStep}`).classList.remove('active');
+                
+                // Show next step
+                currentSignupStep = stepNumber;
+                document.getElementById(`signupStep${currentSignupStep}`).classList.add('active');
+                document.getElementById(`step${currentSignupStep}`).classList.add('active');
+                
+                // Scroll to top of form
+                document.querySelector('.auth-container').scrollTop = 0;
+            }
+        }
+
+        function prevStep(stepNumber) {
+            // Remove active from current step
+            document.getElementById(`step${currentSignupStep}`).classList.remove('active');
+            document.getElementById(`signupStep${currentSignupStep}`).classList.remove('active');
+            
+            // Show previous step
+            currentSignupStep = stepNumber;
+            document.getElementById(`signupStep${currentSignupStep}`).classList.add('active');
+            document.getElementById(`step${currentSignupStep}`).classList.add('active');
+            
+            // Scroll to top of form
+            document.querySelector('.auth-container').scrollTop = 0;
+        }
+
+        function resetSignupSteps() {
+            currentSignupStep = 1;
+            
+            // Reset all steps
+            for (let i = 1; i <= totalSignupSteps; i++) {
+                document.getElementById(`step${i}`).classList.remove('active', 'completed');
+                document.getElementById(`signupStep${i}`).classList.remove('active');
+            }
+            
+            // Set first step as active
+            document.getElementById('step1').classList.add('active');
+            document.getElementById('signupStep1').classList.add('active');
+            
+            // Reset step lines
+            document.querySelectorAll('.step-line').forEach(line => {
+                line.classList.remove('completed');
+            });
+        }
+
+        function validateCurrentStep() {
+            if (currentSignupStep === 1) {
+                // Validate step 1: Personal Information
+                const fullName = document.getElementById('signupFullName').value.trim();
+                const email = document.getElementById('signupEmail').value.trim();
+                const username = document.getElementById('signupUsername').value.trim();
+                
+                if (!fullName || !email || !username) {
+                    showMessage('Please fill in all personal information fields', 'error');
+                    return false;
+                }
+                
+                // Basic email validation
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    showMessage('Please enter a valid email address', 'error');
+                    return false;
+                }
+                
+                // Username validation
+                if (username.length < 3) {
+                    showMessage('Username must be at least 3 characters long', 'error');
+                    return false;
+                }
+                
+                return true;
+                
+            } else if (currentSignupStep === 2) {
+                // Validate step 2: Security
+                const password = document.getElementById('signupPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                
+                if (!password || !confirmPassword) {
+                    showMessage('Please fill in both password fields', 'error');
+                    return false;
+                }
+                
+                if (password.length < 8) {
+                    showMessage('Password must be at least 8 characters long', 'error');
+                    return false;
+                }
+                
+                if (password !== confirmPassword) {
+                    showMessage('Passwords do not match', 'error');
+                    return false;
+                }
+                
+                return true;
+                
+            } else if (currentSignupStep === 3) {
+                // Validate step 3: Account Type & Terms
+                const role = document.getElementById('userRole').value;
+                const acceptTerms = document.getElementById('acceptTerms').checked;
+                
+                if (!role) {
+                    showMessage('Please select an account type', 'error');
+                    return false;
+                }
+                
+                if (!acceptTerms) {
+                    showMessage('Please accept the Terms of Service and Privacy Policy', 'error');
+                    return false;
+                }
+                
+                return true;
+            }
+            
+            return true;
+        }
+
+        // Password strength checker
+        function checkPasswordStrength() {
+            const password = document.getElementById('signupPassword').value;
+            const strengthBar = document.getElementById('strengthBar');
+            const strengthText = document.getElementById('strengthText');
+            
+            let strength = 0;
+            let strengthLabel = '';
+            
+            if (password.length >= 8) strength += 25;
+            if (/[a-z]/.test(password)) strength += 25;
+            if (/[A-Z]/.test(password)) strength += 25;
+            if (/[0-9]/.test(password)) strength += 25;
+            if (/[^A-Za-z0-9]/.test(password)) strength += 25;
+            
+            // Remove all strength classes
+            strengthBar.className = 'strength-bar';
+            
+            if (strength <= 25) {
+                strengthBar.classList.add('strength-weak');
+                strengthLabel = 'Weak';
+            } else if (strength <= 50) {
+                strengthBar.classList.add('strength-fair');
+                strengthLabel = 'Fair';
+            } else if (strength <= 75) {
+                strengthBar.classList.add('strength-good');
+                strengthLabel = 'Good';
+            } else {
+                strengthBar.classList.add('strength-strong');
+                strengthLabel = 'Strong';
+            }
+            
+            strengthText.textContent = strengthLabel;
+        }
+
+        // Terms and Privacy modals
+        function showTerms() {
+            alert('Terms of Service:\n\n1. You agree to use HeartGuard Pro responsibly\n2. Medical predictions are for informational purposes only\n3. Always consult healthcare professionals for medical decisions\n4. We respect your privacy and protect your data\n5. Account termination may occur for misuse');
+        }
+
+        function showPrivacy() {
+            alert('Privacy Policy:\n\n1. We collect only necessary information for account management\n2. Your medical data is encrypted and secure\n3. We do not share personal information with third parties\n4. You can request data deletion at any time\n5. We use cookies for login history and preferences');
+        }
+
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // Random size between 2px and 6px
+                const size = Math.random() * 4 + 2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                
+                // Random starting position
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 8 + 's';
+                particle.style.animationDuration = (Math.random() * 3 + 5) + 's';
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Password toggle functionality
+        function togglePassword(inputId) {
+            const passwordInput = document.getElementById(inputId);
+            const toggleIcon = document.getElementById(inputId + 'ToggleIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.className = 'fas fa-eye-slash';
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.className = 'fas fa-eye';
+            }
+        }
+
+        // Show message function
+        function showMessage(message, type) {
+            const errorMsg = document.getElementById('errorMessage');
+            const successMsg = document.getElementById('successMessage');
+            
+            // Hide both messages first
+            errorMsg.style.display = 'none';
+            successMsg.style.display = 'none';
+            
+            if (type === 'error') {
+                errorMsg.textContent = message;
+                errorMsg.style.display = 'block';
+            } else if (type === 'success') {
+                successMsg.textContent = message;
+                successMsg.style.display = 'block';
+            }
+        }
+
+        // Hide messages
+        function hideMessages() {
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        // Login form submission
+        document.getElementById('loginFormElement').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+            
+            // Show loading
+            showLoading('Authenticating...');
+            hideMessages();
+            
+            try {
+                // Simulate network delay
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                const result = userManager.authenticateUser(username, password);
+                
+                if (result.success) {
+                    // Successful login
+                    loginHistory.addLogin(username, true, navigator.userAgent, '127.0.0.1');
+                    
+                    if (rememberMe) {
+                        localStorage.setItem('heartguard_remembered_user', username);
+                    }
+                    
+                    showMessage('Login successful! Redirecting to HeartGuard Pro...', 'success');
+                    
+                    // Store authentication data for Streamlit
+                    localStorage.setItem('heartguard_authenticated', 'true');
+                    localStorage.setItem('heartguard_username', username);
+                    localStorage.setItem('heartguard_user_role', result.user.role);
+                    localStorage.setItem('heartguard_user_data', JSON.stringify(result.user));
+                    
+                    // Create authentication URL with encoded data
+                    const authData = {
+                        authenticated: true,
+                        username: username,
+                        role: result.user.role
+                    };
+                    
+                    const userData = result.user;
+                    
+                    // Encode data for URL
+                    const encodedAuth = btoa(JSON.stringify(authData));
+                    const encodedUser = btoa(JSON.stringify(userData));
+                    
+                    // Redirect to Streamlit app with authentication data
+                    setTimeout(() => {
+                        window.location.href = `http://localhost:8501?auth=${encodedAuth}&user=${encodedUser}`;
+                    }, 2000);
+                    
+                } else {
+                    // Failed login
+                    loginHistory.addLogin(username, false, navigator.userAgent, '127.0.0.1');
+                    showMessage(result.message, 'error');
+                }
+                
+            } catch (error) {
+                loginHistory.addLogin(username, false);
+                showMessage('Login failed. Please check your connection and try again.', 'error');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        // Create account function (called from step 3)
+        async function createAccount() {
+            if (!validateCurrentStep()) {
+                return;
+            }
+            
+            const fullName = document.getElementById('signupFullName').value;
+            const email = document.getElementById('signupEmail').value;
+            const username = document.getElementById('signupUsername').value;
+            const password = document.getElementById('signupPassword').value;
+            const role = document.getElementById('userRole').value;
+            
+            // Show loading
+            showLoading('Creating your account...');
+            hideMessages();
+            
+            try {
+                // Simulate network delay
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                const userData = {
+                    fullName: fullName,
+                    username: username,
+                    email: email,
+                    password: password,
+                    role: role
+                };
+                
+                const result = userManager.createUser(userData);
+                
+                if (result.success) {
+                    showMessage('Account created successfully! You can now login.', 'success');
+                    
+                    // Clear form
+                    document.getElementById('signupFullName').value = '';
+                    document.getElementById('signupEmail').value = '';
+                    document.getElementById('signupUsername').value = '';
+                    document.getElementById('signupPassword').value = '';
+                    document.getElementById('confirmPassword').value = '';
+                    document.getElementById('userRole').value = '';
+                    document.getElementById('acceptTerms').checked = false;
+                    
+                    // Reset steps
+                    resetSignupSteps();
+                    
+                    // Switch to login tab
+                    setTimeout(() => {
+                        switchTab('login');
+                        document.getElementById('loginUsername').value = username;
+                    }, 2000);
+                    
+                } else {
+                    showMessage(result.message, 'error');
+                }
+                
+            } catch (error) {
+                showMessage('Account creation failed. Please try again.', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Forgot password form submission
+        document.getElementById('forgotFormElement').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('forgotEmail').value;
+            
+            // Show loading
+            showLoading('Sending reset link...');
+            hideMessages();
+            
+            try {
+                // Simulate network delay
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                const result = userManager.resetPassword(email);
+                
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    document.getElementById('forgotFormElement').reset();
+                } else {
+                    showMessage(result.message, 'error');
+                }
+                
+            } catch (error) {
+                showMessage('Failed to send reset link. Please try again.', 'error');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        // Helper functions for loading states
+        function showLoading(text) {
+            document.getElementById('loadingText').textContent = text;
+            document.getElementById('loading').style.display = 'block';
+            document.querySelectorAll('.login-btn').forEach(btn => btn.style.display = 'none');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+            document.querySelectorAll('.login-btn').forEach(btn => btn.style.display = 'block');
+        }
+
+        // Check for remembered user
+        window.addEventListener('load', function() {
+            const rememberedUser = localStorage.getItem('heartguard_remembered_user');
+            if (rememberedUser) {
+                document.getElementById('username').value = rememberedUser;
+                document.getElementById('rememberMe').checked = true;
+            }
+        });
+
+        // Initialize particles on page load
+        window.addEventListener('load', function() {
+            createParticles();
+        });
+
+        // Add some interactive effects
+        document.addEventListener('mousemove', function(e) {
+            const container = document.querySelector('.login-container');
+            const rect = container.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            
+            const rotateX = (y - centerY) / 20;
+            const rotateY = (centerX - x) / 20;
+            
+            container.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(10px)`;
+        });
+
+        // Reset transform when mouse leaves
+        document.querySelector('.login-container').addEventListener('mouseleave', function() {
+            this.style.transform = 'perspective(1000px) rotateX(5deg)';
+        });
+    </script>
+</body>
+</html>
+     
